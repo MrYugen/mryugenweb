@@ -14,9 +14,9 @@
     </app-hero>
 
     <section class="w-full bg-gray-50 dark:bg-[#0f0f0f] py-20 md:py-32 border-b border-gray-200 dark:border-white/5">
-        <div class="max-w-screen-2xl mx-auto px-6 grid grid-cols-1 lg:grid-cols-2 gap-12 items-start">
+        <div class="max-w-screen-2xl mx-auto px-6 grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
 
-            <div class="order-2 lg:order-1 space-y-2 reveal-section sticky top-32">
+            <div class="order-2 lg:order-1 space-y-2 reveal-section">
                 <h2 class="text-xs font-bold tracking-[0.2em] text-cta uppercase mb-6">Workflow</h2>
                 <h3 class="text-3xl md:text-5xl font-black mb-10 leading-tight">
                     De la idea al <br> <span
@@ -50,7 +50,7 @@
             </div>
 
             <div
-                class="order-1 lg:order-2 h-[400px] md:h-[600px] w-full relative rounded-3xl overflow-hidden shadow-2xl reveal-section sticky top-32 border border-gray-200 dark:border-white/10">
+                class="order-1 lg:order-2 h-[400px] md:h-[600px] w-full relative rounded-3xl overflow-hidden shadow-2xl reveal-section border border-gray-200 dark:border-white/10">
                 <ng-container *ngFor="let step of webSteps; let i = index">
                     <div class="absolute inset-0 w-full h-full transition-opacity duration-700 ease-in-out bg-white dark:bg-black"
                         [ngClass]="activeStep === i ? 'opacity-100 z-10' : 'opacity-0 z-0'">
@@ -77,21 +77,23 @@
             <div *ngFor="let project of webProjects; let i = index"
                 class="group relative w-full bg-gray-100 dark:bg-[#1a1a1a] rounded-3xl overflow-hidden cursor-none-target reveal-card shadow-lg hover:shadow-2xl transition-all duration-500"
                 [ngClass]="{'md:col-span-2 aspect-[16/10]': isFeatured(i), 'md:col-span-1 aspect-[4/5] md:aspect-square': !isFeatured(i)}"
-                [routerLink]="['/portfolio/web', project.slug]" (mouseenter)="startProjectHover(i)"
-                (mouseleave)="stopProjectHover(i)">
+                (mouseenter)="startProjectHover(i)" (mouseleave)="stopProjectHover(i)"
+                (touchstart)="onTouchStart($event)" (touchend)="onTouchEnd($event, i)"
+                (click)="navigateToProject('/portfolio/web/' + project.slug)">
 
                 <div class="absolute inset-0 w-full h-full">
                     <img [src]="project.images[currentImageIndexes[i]]" [alt]="project.title"
                         class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
                         loading="lazy">
 
-                    <div
-                        class="absolute inset-0 bg-black/0 group-hover:bg-black/60 transition-colors duration-300 z-10">
+                    <div class="absolute inset-0 transition-colors duration-300 z-10"
+                        [ngClass]="isMobile ? 'bg-black/30' : 'bg-black/0 group-hover:bg-black/40'">
                     </div>
                 </div>
 
-                <div
-                    class="absolute bottom-0 left-0 w-full p-8 md:p-10 z-20 translate-y-4 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 transition-all duration-300">
+                <div class="absolute bottom-0 left-0 w-full p-8 md:p-10 z-20 transition-all duration-300"
+                    [ngClass]="isMobile ? 'translate-y-0 opacity-100' : 'translate-y-4 opacity-0 group-hover:translate-y-0 group-hover:opacity-100'">
+
                     <span class="text-cta text-xs font-bold tracking-widest uppercase mb-2 block">Web App</span>
                     <h3 class="text-2xl md:text-4xl text-white font-bold mb-3 leading-tight">{{ project.title }}</h3>
                     <p class="text-gray-200 text-sm md:text-base line-clamp-2 max-w-xl">{{ project.summary }}</p>
@@ -104,8 +106,8 @@
                     </div>
                 </div>
 
-                <div
-                    class="absolute top-6 right-6 z-20 opacity-0 group-hover:opacity-100 transition-opacity duration-300 delay-100">
+                <div class="absolute top-6 right-6 z-20 transition-opacity duration-300 delay-100"
+                    [ngClass]="isMobile ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'">
                     <div
                         class="w-10 h-10 rounded-full bg-white/10 backdrop-blur-md border border-white/20 flex items-center justify-center">
                         <span class="text-white text-lg">↗</span>

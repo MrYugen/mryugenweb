@@ -1,4 +1,4 @@
-﻿import { Component, OnInit, AfterViewInit, HostListener} from '@angular/core';
+﻿import { Component, OnInit, AfterViewInit, HostListener } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, RouterModule } from '@angular/router';
 import { NavbarComponent } from '../navbar/navbar.component';
@@ -10,7 +10,8 @@ import { ThemeService } from '../services/theme.service';
 import { FormsModule } from '@angular/forms';
 import { gsap } from 'gsap';
 import { prefersReducedMotion } from '../utils/motion.utils';
-import { HttpClientModule, HttpClient } from '@angular/common/http';
+import { HttpClientModule } from '@angular/common/http';
+import { ApiService } from '../services/api.service';
 
 @Component({
   selector: 'app-blog-detail',
@@ -22,7 +23,7 @@ import { HttpClientModule, HttpClient } from '@angular/common/http';
 export class BlogDetailComponent implements OnInit {
   post?: BlogPost;
   relatedPosts: BlogPost[] = [];
-  
+
   currentUrl = '';
   isDarkMode = false;
   readingProgress = 0; // % de lectura
@@ -37,7 +38,7 @@ export class BlogDetailComponent implements OnInit {
     private route: ActivatedRoute,
     private blogService: BlogService,
     private theme: ThemeService,
-    private http: HttpClient
+    private apiService: ApiService
   ) {
     this.isDarkMode = this.theme.isDark();
   }
@@ -49,14 +50,14 @@ export class BlogDetailComponent implements OnInit {
   ngOnInit(): void {
     // Suscribirse a cambios de parámetros para recargar si pinchan en "Relacionados"
     this.route.paramMap.subscribe(params => {
-        const slug = params.get('slug');
-        if (slug) {
-          this.post = this.blogService.getPostBySlug(slug);
-          if (this.post) {
-            this.relatedPosts = this.blogService.getRelatedPosts(this.post.slug, this.post.category);
-          }
-          window.scrollTo(0, 0); // Scroll arriba al cambiar
+      const slug = params.get('slug');
+      if (slug) {
+        this.post = this.blogService.getPostBySlug(slug);
+        if (this.post) {
+          this.relatedPosts = this.blogService.getRelatedPosts(this.post.slug, this.post.category);
         }
+        window.scrollTo(0, 0); // Scroll arriba al cambiar
+      }
     });
 
     if (typeof window !== 'undefined') {
@@ -76,22 +77,20 @@ export class BlogDetailComponent implements OnInit {
     if (!/\S+@\S+\.\S+/.test(email)) { this.errorMessage = 'Por favor, introduce un email válido.'; return; }
 
     this.submitting = true;
-    setTimeout(() => {
+
+    this.apiService.subscribeToNewsletter({ email, tag: 'blog' }).subscribe({
+      next: (res) => {
+        if (res.status === 'success') {
+          this.successMessage = "¡Gracias! Te has unido al club.";
+          this.email = '';
+        } else {
+          this.errorMessage = res.message || 'Error inesperado.';
+        }
         this.submitting = false;
-        this.successMessage = "¡Gracias! Te has unido al club.";
-        this.email = '';
-    }, 1500);
-    this.http.post('/suscribir.php', { email }, { responseType: 'text' as const }).subscribe({
-      next: (t) => {
-        const res = (t || '').trim();
-        if (res === 'OK')      this.successMessage = '¡Gracias por suscribirte!';
-        else if (res === 'DUPLICATE') this.successMessage = 'Ya estabas suscrito 😊';
-        else                   this.errorMessage = 'Respuesta inesperada: ' + res;
-        this.submitting = false;
-        if (this.successMessage) this.email = '';
       },
       error: (err) => {
-        this.errorMessage = typeof err?.error === 'string' ? err.error : 'Error del servidor';
+        console.error(err);
+        this.errorMessage = err.error?.message || 'Error del servidor.';
         this.submitting = false;
       }
     });
@@ -101,7 +100,7 @@ export class BlogDetailComponent implements OnInit {
     if (prefersReducedMotion()) {
       return;
     }
-    
+
     gsap.from('.post-content', { opacity: 0, y: 20, duration: 0.6 });
   }
 }

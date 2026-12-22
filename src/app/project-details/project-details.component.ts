@@ -1,7 +1,7 @@
 import { ThemeService } from '../services/theme.service';
 import { Component, OnInit, HostListener, AfterViewInit, OnDestroy } from '@angular/core';
 import { ActivatedRoute, RouterModule } from '@angular/router';
-import { CommonModule } from '@angular/common';
+import { CommonModule, ViewportScroller } from '@angular/common';
 import { NavbarComponent } from '../navbar/navbar.component';
 import { MobileNavbarComponent } from '../mobile-navbar/mobile-navbar.component';
 import { HeroComponent } from '../hero/hero.component';
@@ -41,14 +41,14 @@ export class ProjectDetailsComponent implements OnInit, AfterViewInit, OnDestroy
   private scrollPosition = 0;
   private bodyScrollLocked = false;
 
-  constructor(private route: ActivatedRoute, private theme: ThemeService) {}
+  constructor(private route: ActivatedRoute, private theme: ThemeService, private viewportScroller: ViewportScroller) { }
 
   ngOnInit(): void {
 
     this.route.paramMap.subscribe(params => {
       this.slug = params.get('slug') || '';
       const index = this.PROJECTS_DATA.findIndex(p => p.slug === this.slug);
-      
+
       if (index === -1) {
         // Redirigir a 404 o home
         return;
@@ -58,17 +58,29 @@ export class ProjectDetailsComponent implements OnInit, AfterViewInit, OnDestroy
       this.prevProject = this.PROJECTS_DATA[index - 1] || null;
       this.nextProject = this.PROJECTS_DATA[index + 1] || null;
 
-      // Reiniciar scroll y refrescar ScrollTrigger al cambiar de ruta
+      // 1. Scroll inmediato al top (0,0) FORZADO e INSTANTÁNEO
+      // Esto sobreescribirá el 'scroll-behavior: smooth' de CSS temporalmente si el navegador lo soporta
+      window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+
+      // 2. Dar tiempo a que Angular renderice el nuevo contenido
       setTimeout(() => {
-        window.scrollTo(0, 0);
+        // Forzar scroll otra vez por seguridad absoluta tras el render
+        window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+
+        // 3. Reiniciar animaciones GSAP para el nuevo contenido si no hay reducción de movimiento
+        if (!prefersReducedMotion()) {
+          this.initAnimations();
+        }
+
+        // 4. Refrescar cálculos de posición
         ScrollTrigger.refresh();
-      }, 10);
+      }, 100);
     });
   }
 
   ngAfterViewInit(): void {
     if (prefersReducedMotion()) return;
-    
+
     this.initAnimations();
   }
 
@@ -80,7 +92,7 @@ export class ProjectDetailsComponent implements OnInit, AfterViewInit, OnDestroy
     // 1. Animación suave de secciones de texto
     const sections = gsap.utils.toArray<HTMLElement>('.reveal-section');
     sections.forEach(section => {
-      gsap.fromTo(section, 
+      gsap.fromTo(section,
         { opacity: 0, y: 50 },
         {
           opacity: 1,
@@ -89,8 +101,8 @@ export class ProjectDetailsComponent implements OnInit, AfterViewInit, OnDestroy
           ease: 'power2.out',
           scrollTrigger: {
             trigger: section,
-            start: 'top 85%', 
-            toggleActions: 'play none none reverse' 
+            start: 'top 85%',
+            toggleActions: 'play none none reverse'
           }
         }
       );

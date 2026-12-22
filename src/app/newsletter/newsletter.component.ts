@@ -2,7 +2,8 @@ import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule, NgForm } from '@angular/forms';
 import { RouterModule } from '@angular/router';
-import { HttpClient, HttpClientModule, HttpErrorResponse } from '@angular/common/http';
+import { HttpClientModule, HttpErrorResponse } from '@angular/common/http';
+import { ApiService } from '../services/api.service';
 
 import { NavbarComponent } from '../navbar/navbar.component';
 import { MobileNavbarComponent } from '../mobile-navbar/mobile-navbar.component';
@@ -17,7 +18,6 @@ import { ThemeService } from '../services/theme.service';
     CommonModule,
     FormsModule,
     RouterModule,
-    HttpClientModule,
     NavbarComponent,
     MobileNavbarComponent,
     FooterComponent,
@@ -37,7 +37,7 @@ export class NewsletterComponent {
   successMessage = '';
   errorMessage = '';
 
-  constructor(private theme: ThemeService, private http: HttpClient) {
+  constructor(private theme: ThemeService, private apiService: ApiService) {
     this.isDarkMode = this.theme.isDark();
   }
 
@@ -53,30 +53,28 @@ export class NewsletterComponent {
 
     const payload = {
       name: this.name.trim(),
-      email: this.email.trim()
+      email: this.email.trim(),
+      tag: 'general'
     };
 
     this.submitting = true;
 
-    // Usa RUTA RELATIVA para evitar problemas de origen (www / sin www)
-    this.http.post('/newsletter-subscribe.php', payload, { responseType: 'text' as const })
-      .subscribe({
-        next: (res) => {
-          this.submitting = false;
-          if (res === 'OK' || res === 'DUPLICATE') {
-            this.successMessage = '¡Gracias! Te he apuntado a la newsletter.';
-            form.resetForm({ name: '', email: '', privacyAccepted: false });
-          } else {
-            this.errorMessage = 'Respuesta inesperada del servidor: ' + res;
-          }
-        },
-        error: (err: HttpErrorResponse) => {
-          this.submitting = false;
-          this.errorMessage = 'No se pudo completar la suscripción. Inténtalo de nuevo.';
-          // Opcional: log en consola para depurar
-          console.error('newsletter-subscribe error', err);
+    this.apiService.subscribeToNewsletter(payload).subscribe({
+      next: (res) => {
+        this.submitting = false;
+        if (res.status === 'success') {
+          this.successMessage = '¡Gracias! Te he apuntado a la newsletter.';
+          form.resetForm({ name: '', email: '', privacyAccepted: false });
+        } else {
+          this.errorMessage = res.message || 'Respuesta inesperada del servidor.';
         }
-      });
+      },
+      error: (err: HttpErrorResponse) => {
+        this.submitting = false;
+        this.errorMessage = err.error?.message || 'No se pudo completar la suscripción. Inténtalo de nuevo.';
+        console.error('newsletter-subscribe error', err);
+      }
+    });
   }
 
   clearFeedback() {

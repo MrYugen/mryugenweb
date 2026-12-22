@@ -1,10 +1,13 @@
 /* Estilos para el botón de alternancia de tema (sol/luna) */
 .theme-toggle {
   position: relative;
-  width: 1.75rem;   /* 28px */
-  height: 1.75rem;  /* 28px */
+  width: 1.75rem;
+  /* 28px */
+  height: 1.75rem;
+  /* 28px */
   display: inline-block;
 }
+
 .theme-toggle .icon {
   position: absolute;
   inset: 0;
@@ -17,9 +20,21 @@
   user-select: none;
   pointer-events: none;
 }
-.theme-toggle .sun { opacity: 1; transform: scale(1) rotate(0deg); }
-.theme-toggle.is-dark .sun { opacity: 0; transform: scale(0.9) rotate(-8deg); }
-.theme-toggle.is-dark .moon { opacity: 1; transform: scale(1) rotate(0deg); }
+
+.theme-toggle .sun {
+  opacity: 1;
+  transform: scale(1) rotate(0deg);
+}
+
+.theme-toggle.is-dark .sun {
+  opacity: 0;
+  transform: scale(0.9) rotate(-8deg);
+}
+
+.theme-toggle.is-dark .moon {
+  opacity: 1;
+  transform: scale(1) rotate(0deg);
+}
 
 /* Icono hamburguesa (tres líneas) con animación a "X" */
 .burger-icon {
@@ -28,6 +43,7 @@
   width: 1.75rem;
   height: 1.75rem;
 }
+
 .burger-icon span {
   position: absolute;
   left: 0;
@@ -36,18 +52,30 @@
   background-color: currentColor;
   transition: transform 0.3s ease, top 0.3s ease, opacity 0.2s ease;
 }
+
 /* Posición de las tres barras iniciales */
-.burger-icon span:nth-child(1) { top: 0; }
-.burger-icon span:nth-child(2) { top: calc(50% - 1px); }
-.burger-icon span:nth-child(3) { top: calc(100% - 2px); }
+.burger-icon span:nth-child(1) {
+  top: 0;
+}
+
+.burger-icon span:nth-child(2) {
+  top: calc(50% - 1px);
+}
+
+.burger-icon span:nth-child(3) {
+  top: calc(100% - 2px);
+}
+
 /* Transformaciones al abrir (clase .open aplicada) */
 .burger-icon.open span:nth-child(1) {
   top: calc(50% - 1px);
   transform: rotate(45deg);
 }
+
 .burger-icon.open span:nth-child(2) {
   opacity: 0;
 }
+
 .burger-icon.open span:nth-child(3) {
   top: calc(50% - 1px);
   transform: rotate(-45deg);

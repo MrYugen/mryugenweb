@@ -1,5 +1,5 @@
 import { Component, OnInit, OnDestroy, AfterViewInit } from '@angular/core';
-import { RouterModule } from '@angular/router';
+import { RouterModule, Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -30,7 +30,7 @@ gsap.registerPlugin(ScrollTrigger);
 })
 export class PortfolioWebComponent implements OnInit, OnDestroy, AfterViewInit {
   isDarkMode = false;
-  
+
   // Estado para la sección "Metodología"
   activeStep = 0;
 
@@ -38,34 +38,34 @@ export class PortfolioWebComponent implements OnInit, OnDestroy, AfterViewInit {
   webSteps = [
     {
       title: 'Planificación',
-      text: 'En esta primera fase se definen los cimientos del proyecto. Se recaban los requisitos del cliente o de la idea, estableciendo objetivos claros para el sitio web. Aquí se decide la estructura de contenidos, se elabora un mapa del sitio y se bosquejan los primeros wireframes para visualizar la distribución de elementos. Una buena planificación implica investigar la audiencia y la competencia, anticipando las funcionalidades necesarias antes de escribir una sola línea de código.',
-      image: 'assets/images/web/planificacion_web.png'
+      text: 'Definimos los cimientos. Analizo tus objetivos y estructuro el contenido, creando los primeros esquemas (wireframes) para tener el mapa claro antes de escribir una sola línea de código.',
+      image: 'assets/images/web/planificacion_web.jpg'
     },
     {
       title: 'Diseño UI/UX',
-      text: 'Con la planificación en mano, sigue la fase de diseño visual. Aquí se transforma la estrategia en una identidad gráfica: se eligen paletas de colores, tipografías y estilos que reflejen la marca. El diseñador crea prototipos de alta fidelidad, definiendo la apariencia de cada componente. Es un proceso creativo donde se busca el equilibrio entre estética y usabilidad, asegurando que el sitio sea atractivo pero también fácil de navegar e intuitivo.',
-      image: 'assets/images/web/diseño_web.png'
+      text: 'Vestimos la estrategia. Diseño la identidad visual eligiendo colores y tipografías que respiren tu marca, buscando siempre el equilibrio perfecto entre que sea bonita y fácil de usar.',
+      image: 'assets/images/web/diseño_web.jpg'
     },
     {
       title: 'Desarrollo',
-      text: 'Una vez aprobado el diseño, comienza la magia del código. Construyo el front-end utilizando tecnologías modernas (HTML5, Tailwind CSS, Angular) asegurando un diseño responsive y accesible. Se integra la lógica del back-end si es necesario y se optimiza el rendimiento. Es un proceso metódico de construcción e integración donde el diseño estático cobra vida y se vuelve funcional e interactivo.',
-      image: 'assets/images/web/desarrollo_web.png'
+      text: 'Aquí ocurre la magia. Convierto el diseño estático en una web funcional, rápida y adaptable a todos los dispositivos, usando tecnología moderna para que todo fluya como la seda.',
+      image: 'assets/images/web/desarrollo_web.jpg'
     },
     {
       title: 'Lanzamiento',
-      text: 'El paso final es el despliegue. Tras rondas exhaustivas de testing (QA), se sube el proyecto al servidor de producción. Se configura el dominio, el SSL y se realizan pruebas finales de rendimiento y SEO. Pero el trabajo no acaba aquí: una web exitosa requiere monitorización y evolución constante. ¡Es hora de compartir tu proyecto con el mundo!',
-      image: 'assets/images/web/lanzamiento_web.png'
+      text: '¡Despegamos! Realizo pruebas exhaustivas, optimizo el rendimiento y configuro el servidor. Una vez todo está pulido, publicamos tu web para que el mundo la vea.',
+      image: 'assets/images/web/lanzamiento_web.jpg'
     }
   ];
 
   webProjects = [
     {
       title: 'Mr. Yugen Portfolio',
-      summary: 'Web personal diseñada y desarrollada desde cero. Single Page Application (SPA) con Angular 17, Tailwind CSS y animaciones GSAP. Cuenta con modo oscuro, diseño totalmente responsive y una arquitectura de componentes reutilizables.',
+      summary: 'Web personal diseñada y desarrollada desde cero. SPA con Angular 17, Tailwind CSS y animaciones GSAP. Cuenta con modo oscuro, diseño totalmente responsive y una arquitectura de componentes reutilizables.',
       slug: 'mr-yugen',
       images: [
-        'assets/images/web/mryugen_web2.jpg',
         'assets/images/web/mryugen_web.jpg',
+        'assets/images/web/mryugen_web2.jpg',
         'assets/images/web/mryugen_web3.jpg'
       ]
     },
@@ -75,15 +75,33 @@ export class PortfolioWebComponent implements OnInit, OnDestroy, AfterViewInit {
   currentImageIndexes: number[] = [];
   private hoverIntervals: any[] = [];
 
-  constructor(private theme: ThemeService) {
+  // Mobile Logic
+  isMobile = false;
+  private touchStartX = 0;
+  private touchStartY = 0;
+  private touchEndX = 0;
+  private touchEndY = 0;
+  private isDragging = false;
+
+  constructor(private theme: ThemeService, private router: Router) {
     this.isDarkMode = this.theme.isDark();
   }
 
   ngOnInit() {
     this.currentImageIndexes = this.webProjects.map(() => 0);
+    this.checkMobile();
+    window.addEventListener('resize', () => this.checkMobile());
+  }
+
+  checkMobile() {
+    this.isMobile = window.innerWidth < 1024;
   }
 
   ngAfterViewInit() {
+    if (this.isMobile) {
+      this.startAutoPlay();
+    }
+
     if (prefersReducedMotion()) return;
 
     // Animaciones de entrada
@@ -127,10 +145,10 @@ export class PortfolioWebComponent implements OnInit, OnDestroy, AfterViewInit {
 
   // Lógica Hover
   startProjectHover(index: number) {
+    if (this.isMobile) return;
     this.stopProjectHover(index);
     this.hoverIntervals[index] = setInterval(() => {
-      this.currentImageIndexes[index] = 
-        (this.currentImageIndexes[index] + 1) % this.webProjects[index].images.length;
+      this.nextImage(index);
     }, 900);
   }
 
@@ -141,9 +159,71 @@ export class PortfolioWebComponent implements OnInit, OnDestroy, AfterViewInit {
     }
   }
 
+  // Mobile AutoPlay
+  startAutoPlay() {
+    this.stopAllHovers();
+    this.webProjects.forEach((_, index) => {
+      setTimeout(() => {
+        this.hoverIntervals[index] = setInterval(() => {
+          this.nextImage(index);
+        }, 8000);
+      }, index * 500);
+    });
+  }
+
+  nextImage(index: number) {
+    this.currentImageIndexes[index] =
+      (this.currentImageIndexes[index] + 1) % this.webProjects[index].images.length;
+  }
+
+  prevImage(index: number) {
+    const len = this.webProjects[index].images.length;
+    this.currentImageIndexes[index] =
+      (this.currentImageIndexes[index] - 1 + len) % len;
+  }
+
   private stopAllHovers() {
     this.hoverIntervals.forEach(interval => {
       if (interval) clearInterval(interval);
     });
+  }
+
+  // Touch Logic
+  onTouchStart(e: TouchEvent) {
+    this.touchStartX = e.changedTouches[0].screenX;
+    this.touchStartY = e.changedTouches[0].screenY;
+    this.isDragging = false;
+  }
+
+  onTouchEnd(e: TouchEvent, index: number) {
+    this.touchEndX = e.changedTouches[0].screenX;
+    this.touchEndY = e.changedTouches[0].screenY;
+    this.handleSwipe(index);
+  }
+
+  handleSwipe(index: number) {
+    const threshold = 50;
+    const moveThreshold = 10;
+
+    const diffX = this.touchStartX - this.touchEndX;
+    const diffY = this.touchStartY - this.touchEndY;
+
+    if (Math.abs(diffX) > moveThreshold || Math.abs(diffY) > moveThreshold) {
+      this.isDragging = true;
+    }
+
+    if (Math.abs(diffX) > threshold) {
+      if (diffX > 0) {
+        this.nextImage(index);
+      } else {
+        this.prevImage(index);
+      }
+    }
+    // Removed direct navigation else block
+  }
+
+  navigateToProject(link: string) {
+    if (this.isDragging) return;
+    this.router.navigate([link]);
   }
 }

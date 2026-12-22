@@ -6,12 +6,13 @@ import { NavbarComponent } from '../navbar/navbar.component';
 import { MobileNavbarComponent } from '../mobile-navbar/mobile-navbar.component';
 import { FooterComponent } from '../footer/footer.component';
 import { ThemeService } from '../services/theme.service';
-import { HttpClientModule, HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { HttpClientModule, HttpErrorResponse } from '@angular/common/http';
+import { ApiService } from '../services/api.service';
 
 @Component({
   selector: 'app-under-construction',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, NavbarComponent, MobileNavbarComponent, FooterComponent, HttpClientModule],
+  imports: [CommonModule, FormsModule, RouterModule, NavbarComponent, MobileNavbarComponent],
   templateUrl: './under-construction.component.html',
   styleUrls: ['./under-construction.component.css']
 })
@@ -43,7 +44,7 @@ export class UnderConstructionComponent {
   submitErrorMessage = '';
   isSubmitting = false;
 
-  constructor(private theme: ThemeService, private http: HttpClient) {
+  constructor(private theme: ThemeService, private apiService: ApiService) {
     // Inicializa el tema según preferencia guardada
     this.isDarkMode = this.theme.isDark();
   }
@@ -71,47 +72,28 @@ export class UnderConstructionComponent {
 
     const trimmedEmail = this.email.trim();
 
-    this.http.post('/suscribir.php', { email: trimmedEmail }, { responseType: 'text' })
-      .subscribe({
-        next: (res) => {
-          this.isSubmitting = false;
+    this.apiService.subscribeToNewsletter({ email: trimmedEmail, tag: 'couple_clash_waitlist' }).subscribe({
+      next: (res) => {
+        this.isSubmitting = false;
 
-          if (res === 'OK') {
-            this.submitSuccess = true;
-            this.submitSuccessMessage = 'Te avisaremos cuando el sitio este listo.';
-            this.notify.emit(trimmedEmail);
-            subscribeForm.resetForm({ email: '' });
-            this.email = '';
-          } else if (res === 'DUPLICATE') {
-            this.submitSuccess = true;
-            this.submitSuccessMessage = 'Ya estabas en la lista. Te avisaremos igualmente.';
-            this.notify.emit(trimmedEmail);
-            subscribeForm.resetForm({ email: '' });
-            this.email = '';
-          } else {
-            this.submitError = true;
-            this.submitErrorMessage = 'Respuesta inesperada del servidor. Intentalo de nuevo mas tarde.';
-          }
-        },
-        error: (err: HttpErrorResponse) => {
-          this.isSubmitting = false;
-          this.submitSuccess = false;
+        if (res.status === 'success') {
+          this.submitSuccess = true;
+          this.submitSuccessMessage = 'Te avisaremos cuando el sitio este listo.';
+          this.notify.emit(trimmedEmail);
+          subscribeForm.resetForm({ email: '' });
+          this.email = '';
+        } else {
           this.submitError = true;
-
-          const serverMessage = typeof err?.error === 'string' ? err.error.trim() : '';
-          if (serverMessage) {
-            this.submitErrorMessage = serverMessage;
-          } else if (err?.status === 0) {
-            this.submitErrorMessage = 'No se pudo conectar con el servidor. Comprueba tu conexion e intentalo otra vez.';
-          } else if (err?.status === 400) {
-            this.submitErrorMessage = 'El email introducido no es valido.';
-          } else if (err?.status >= 500) {
-            this.submitErrorMessage = 'Ocurrio un error en el servidor. Intentalo de nuevo mas tarde.';
-          } else {
-            this.submitErrorMessage = 'No se pudo registrar tu email. Intentalo de nuevo.';
-          }
+          this.submitErrorMessage = res.message || 'Respuesta inesperada del servidor.';
         }
-      });
+      },
+      error: (err: HttpErrorResponse) => {
+        this.isSubmitting = false;
+        this.submitSuccess = false;
+        this.submitError = true;
+        this.submitErrorMessage = err.error?.message || 'No se pudo conectar con el servidor. Intentalo de nuevo.';
+      }
+    });
   }
 
 }

@@ -8,6 +8,7 @@ import { ScrollToTopComponent } from '../scroll-to-top/scroll-to-top.component';
 import { HeroComponent } from '../hero/hero.component';
 import { ThemeService } from '../services/theme.service';
 import { MobileNavbarComponent } from '../mobile-navbar/mobile-navbar.component';
+import { ApiService } from '../services/api.service';
 import { HttpClientModule } from '@angular/common/http';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -24,7 +25,7 @@ gsap.registerPlugin(ScrollTrigger);
 })
 export class AutomatizacionPageComponent implements OnInit, AfterViewInit, OnDestroy {
   isDarkMode = false;
-  
+
   // Formulario
   name: string = "";
   email: string = "";
@@ -79,7 +80,7 @@ export class AutomatizacionPageComponent implements OnInit, AfterViewInit, OnDes
 
   // DATA: Tech Stack (Logos visuales)
   techStack = [
-    { name: 'Python', icon: 'assets/images/icons/Python-logo.svg' }, 
+    { name: 'Python', icon: 'assets/images/icons/Python-logo.svg' },
     { name: 'ChatGPT', icon: 'assets/images/logos/chatgpt.svg' },
     { name: 'Zapier', icon: 'assets/images/logos/zapier.png' },
     { name: 'Make', icon: 'assets/images/logos/make.png' },
@@ -97,7 +98,7 @@ export class AutomatizacionPageComponent implements OnInit, AfterViewInit, OnDes
     { name: 'Grok', icon: 'assets/images/logos/grok.png' }
   ];
 
-  // DATA: Casos de Uso (Ampliado)
+  // DATA: Casos de Uso
   activeUseCase = 0;
   useCases = [
     {
@@ -158,46 +159,46 @@ export class AutomatizacionPageComponent implements OnInit, AfterViewInit, OnDes
   ];
 
   faqs = [
-    { 
-      question: "¿Qué tipo de procesos se pueden automatizar?", 
-      answer: "Prácticamente cualquier proceso que sea repetitivo y basado en reglas (Si X, entonces Y). Esto incluye tareas administrativas (facturas, emails), gestión de datos (Excel, CRM), atención al cliente, marketing, organización personal y mucho más." 
+    {
+      question: "¿Qué tipo de procesos se pueden automatizar?",
+      answer: "Prácticamente cualquier proceso que sea repetitivo y basado en reglas (Si X, entonces Y). Esto incluye tareas administrativas (facturas, emails), gestión de datos (Excel, CRM), atención al cliente, marketing, organización personal y mucho más."
     },
-    { 
-      question: "¿Cuánto tiempo lleva implementar esto?", 
-      answer: "Depende de la complejidad. \n1) Diagnóstico: 48–72h. \n2) Prototipo: 1–2 semanas. \n3) Implementación: 1–3 semanas. \nPara automatizaciones sencillas personales, podemos tenerlo listo en días." 
+    {
+      question: "¿Cuánto tiempo lleva implementar esto?",
+      answer: "Depende de la complejidad. \n1) Diagnóstico: 48–72h. \n2) Prototipo: 1–2 semanas. \n3) Implementación: 1–3 semanas. \nPara automatizaciones sencillas personales, podemos tenerlo listo en días."
     },
-    { 
-      question: "¿Qué herramientas utilizas?", 
-      answer: "Selecciono lo mejor para tu caso priorizando coste y privacidad: Zapier, Make, n8n (para máxima privacidad), Google Scripts, y modelos de IA como GPT-4 o Claude. También integro herramientas que ya uses como Notion, Slack, WhatsApp o Shopify." 
+    {
+      question: "¿Qué herramientas utilizas?",
+      answer: "Selecciono lo mejor para tu caso priorizando coste y privacidad: Zapier, Make, n8n (para máxima privacidad), Google Scripts, y modelos de IA como GPT-4 o Claude. También integro herramientas que ya uses como Notion, Slack, WhatsApp o Shopify."
     },
-    { 
-      question: "¿Qué pasa con mis datos? (Privacidad)", 
-      answer: "La seguridad es innegociable. Cumplimos RGPD, aplicamos principio de mínima exposición (solo acceso a lo necesario) y cifrado. Para datos muy sensibles, ofrecemos instalaciones 'on-premise' con n8n, donde los datos nunca salen de tu servidor." 
+    {
+      question: "¿Qué pasa con mis datos? (Privacidad)",
+      answer: "La seguridad es innegociable. Cumplimos RGPD, aplicamos principio de mínima exposición (solo acceso a lo necesario) y cifrado. Para datos muy sensibles, ofrecemos instalaciones 'on-premise' con n8n, donde los datos nunca salen de tu servidor."
     },
-    { 
-      question: "¿Trabajas con particulares?", 
-      answer: "¡Sí! La automatización no es solo para empresas. Puedo ayudarte a organizar tus estudios, tus finanzas domésticas o tu hogar inteligente. Además, te enseño a gestionar tus propios bots." 
+    {
+      question: "¿Trabajas con particulares?",
+      answer: "¡Sí! La automatización no es solo para empresas. Puedo ayudarte a organizar tus estudios, tus finanzas domésticas o tu hogar inteligente. Además, te enseño a gestionar tus propios bots."
     },
-    { 
-      question: "¿La automatización me va a quitar el trabajo?", 
-      answer: "Al contrario. Elimina las tareas de 'robot' que odias hacer para que puedas dedicarte a lo que te hace humano: crear, decidir y disfrutar." 
+    {
+      question: "¿La automatización me va a quitar el trabajo?",
+      answer: "Al contrario. Elimina las tareas de 'robot' que odias hacer para que puedas dedicarte a lo que te hace humano: crear, decidir y disfrutar."
     }
   ];
 
-  constructor(private theme: ThemeService) {
+  constructor(private theme: ThemeService, private apiService: ApiService) {
     this.isDarkMode = this.theme.isDark();
   }
 
-  ngOnInit(): void {}
+  ngOnInit(): void { }
 
   ngAfterViewInit(): void {
     if (prefersReducedMotion()) return;
-    
+
     gsap.utils.toArray<HTMLElement>('.reveal-section').forEach(section => {
       gsap.from(section, {
-        opacity: 0, 
-        y: 50, 
-        duration: 1, 
+        opacity: 0,
+        y: 50,
+        duration: 1,
         scrollTrigger: { trigger: section, start: 'top 85%' }
       });
     });
@@ -212,9 +213,9 @@ export class AutomatizacionPageComponent implements OnInit, AfterViewInit, OnDes
   toggleFaq(index: number) {
     this.openFaqIndex = this.openFaqIndex === index ? null : index;
   }
-  
+
   isFaqOpen(index: number): boolean {
-      return this.openFaqIndex === index;
+    return this.openFaqIndex === index;
   }
 
   setUseCase(index: number) {
@@ -222,13 +223,46 @@ export class AutomatizacionPageComponent implements OnInit, AfterViewInit, OnDes
   }
 
   onSubmit(form: NgForm) {
-    if (form.invalid) return;
+    if (form.invalid || this.submitting) return;
     this.submitting = true;
-    setTimeout(() => {
-      this.submitting = false;
-      this.submitSuccess = true;
-      this.submitSuccessMessage = "¡Recibido! Mis bots te contactarán pronto.";
-      form.resetForm();
-    }, 1500);
+    this.submitSuccessMessage = '';
+
+    const contactData = {
+      name: this.name,
+      email: this.email,
+      message: this.message
+    };
+
+    // 1. Send Contact Form
+    this.apiService.sendContactForm(contactData).subscribe({
+      next: (res) => {
+        if (res.status === 'success') {
+          // 2. If newsletter opted in, subscribe
+          if (this.newsletter) {
+            this.apiService.subscribeToNewsletter({
+              email: this.email,
+              name: this.name,
+              tag: 'automation'
+            }).subscribe({
+              next: () => console.log('Subscribed to newsletter (automation)'),
+              error: (err) => console.error('Newsletter sub error', err)
+            });
+          }
+
+          this.submitSuccess = true;
+          this.submitSuccessMessage = "¡Recibido! Mis bots te contactarán pronto.";
+          form.resetForm();
+          this.newsletter = false; // Reset checkbox
+        } else {
+          this.submitSuccessMessage = "Error: " + res.message;
+        }
+        this.submitting = false;
+      },
+      error: (err) => {
+        console.error(err);
+        this.submitSuccessMessage = "Error al enviar. Inténtalo más tarde.";
+        this.submitting = false;
+      }
+    });
   }
 }

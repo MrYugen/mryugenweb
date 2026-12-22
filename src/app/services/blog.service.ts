@@ -13,23 +13,25 @@ export interface BlogPost {
   image: string;
   readTime: string; // Nuevo: Tiempo de lectura
   featured?: boolean; // Nuevo: Para destacar en el Bento Grid (ocupa más espacio)
+  isVisible?: boolean; // Nuevo: Para ocultar posts (Draft vs Published)
 }
 
 @Injectable({
-    providedIn: 'root'
+  providedIn: 'root'
 })
 export class BlogService {
 
   // Categorías para el filtro del frontend
   public categories = [
     'Todos',
-    'Juegos de Mesa',
+    'Game Design',
     'Diseño Gráfico',
     'Ilustración Digital',
     'Branding',
     'Automatización',
     'UX/UI',
-    'Escritura'
+    'Escritura',
+    'Finanzas'
   ];
 
   private posts: BlogPost[] = [
@@ -38,8 +40,8 @@ export class BlogService {
       id: 1,
       slug: 'mi-odisea-creativa',
       title: 'El inicio de todo: Mi Odisea Creativa con Couple Clash',
-      category: 'Couple Clash',
-      tags: ['Game Design', 'Emprendimiento', 'UK'],
+      category: 'Game Design',
+      tags: ['Game Design', 'Emprendimiento', 'UK', 'Couple Clash', 'Juego de Mesa'],
       excerpt: 'Cómo empezó todo en un país remoto y cómo una idea evolucionó hasta convertirse en Couple Clash. La historia real detrás de los cartones.',
       content: `<h2><strong>HABLANDO DEL TIEMPO</strong></h2>
         <br />
@@ -107,17 +109,18 @@ export class BlogService {
       `,
       date: '2024-12-18',
       author: 'Mr. Yugen',
-      image: 'assets/images/blog_post1.webp', 
+      image: 'assets/images/blog_post1.jpg',
       readTime: '8 min',
-      featured: true // IMPORTANTE: Saldrá grande
+      featured: true, // IMPORTANTE: Saldrá grande
+      isVisible: true
     },
-      // 2. ERRORES COMUNES AL DISEÑAR UN JUEGO DE MESA (Parte 1)
+    // 2. ERRORES COMUNES AL DISEÑAR UN JUEGO DE MESA (Parte 1)
     {
       id: 2,
       slug: 'errores-juego-parte-1',
       title: '#2 Errores comunes al diseñar un juego de mesa (Parte 1)',
-      category: 'Couple Clash',
-      tags: ['Game Design', 'Emprendimiento', 'UK'],
+      category: 'Game Design',
+      tags: ['Game Design', 'Emprendimiento', 'UK', 'Couple Clash', 'Juego de Mesa'],
       excerpt: 'Desde mi desgracia personal, te cuento los errores más comunes al diseñar un juego de mesa y cómo evitarlos.',
       content: `<h2><em>Una guía con un toque de desgracia personal</em></h2>
         <br />
@@ -189,17 +192,18 @@ export class BlogService {
         `,
       date: '2024-12-13',
       author: 'Mr. Yugen',
-      image: 'assets/images/blog_post2.jpg', 
+      image: 'assets/images/blog_post2.jpg',
       readTime: '8 min',
-      featured: false
+      featured: false,
+      isVisible: true
     },
     // 3. ERRORES COMUNES AL DISEÑAR UN JUEGO DE MESA (Parte 2)
     {
       id: 3,
       slug: 'errores-juego-parte-2',
       title: '#3 Errores comunes al diseñar un juego de mesa (Parte 2)',
-      category: 'Couple Clash',
-      tags: ['Game Design', 'Emprendimiento', 'UK'],
+      category: 'Game Design',
+      tags: ['Game Design', 'Emprendimiento', 'UK', 'Couple Clash', 'Juego de Mesa'],
       excerpt: 'El gran final de las “desgracias”, los últimos errores más habituales en la creación de un juego de mesa. ¡Que no te pase lo mismo!',
       content: `
         <h2><em>La guía definitiva con un toque de desgracia personal (Parte 2)</em></h2>
@@ -289,7 +293,8 @@ export class BlogService {
       author: 'Mr. Yugen',
       image: 'assets/images/blog_post3.png',
       readTime: '8 min',
-      featured: false
+      featured: false,
+      isVisible: true
     },
     // 4. AUTOMATIZACIÓN (Técnico)
     {
@@ -311,9 +316,10 @@ def renombrar_archivos():
       `,
       date: '2025-01-10',
       author: 'Mr. Yugen',
-      image: 'assets/images/blog/python_automation.jpg', // Placeholder
+      image: 'assets/images/blog/python_automation.jpg',
       readTime: '5 min',
-      featured: true
+      featured: true,
+      isVisible: false
     },
     // 5. BRANDING
     {
@@ -328,7 +334,8 @@ def renombrar_archivos():
       author: 'Mr. Yugen',
       image: 'assets/images/blog/branding_colors.jpg',
       readTime: '6 min',
-      featured: false
+      featured: false,
+      isVisible: false
     },
     // 6. UX/UI
     {
@@ -343,7 +350,40 @@ def renombrar_archivos():
       author: 'Mr. Yugen',
       image: 'assets/images/blog/ui_design.jpg',
       readTime: '10 min',
-      featured: false
+      featured: false,
+      isVisible: false
+    },
+    // Post A: Diseño Gráfico
+    {
+      id: 9,
+      slug: 'tendencias-diseno-2025',
+      title: 'Tendencias de Diseño 2025: Lo que viene',
+      category: 'Diseño Gráfico',
+      tags: ['Diseño', 'Tendencias', 'Creatividad'],
+      excerpt: 'Exploramos las tendencias visuales que dominarán el próximo año. Desde el regreso del brutalismo hasta la evolución del 3D.',
+      content: '<p>El diseño gráfico está en constante evolución...</p>',
+      date: '2025-03-10',
+      author: 'Mr. Yugen',
+      image: 'assets/images/blog/design_trends_2025.jpg',
+      readTime: '6 min',
+      featured: false,
+      isVisible: false
+    },
+    // Post B: Finanzas
+    {
+      id: 10,
+      slug: 'libertad-financiera-creativos',
+      title: 'Libertad Financiera para Creativos',
+      category: 'Finanzas',
+      tags: ['Finanzas', 'Freelance', 'Ahorro'],
+      excerpt: 'Consejos prácticos para gestionar tus ingresos irregulares y construir un colchón de seguridad mientras persigues tu pasión.',
+      content: '<p>Ser creativo no significa vivir en la incertidumbre financiera...</p>',
+      date: '2025-03-15',
+      author: 'Mr. Yugen',
+      image: 'assets/images/blog/financial_freedom.jpg',
+      readTime: '9 min',
+      featured: false,
+      isVisible: false
     },
     // 5. ILUSTRACIÓN
     {
@@ -358,9 +398,10 @@ def renombrar_archivos():
       author: 'Mr. Yugen',
       image: 'assets/images/blog/illustration_process.jpg',
       readTime: '7 min',
-      featured: true
+      featured: true,
+      isVisible: false
     },
-     // 6. ESCRITURA
+    // 6. ESCRITURA
     {
       id: 8,
       slug: 'guia-escritura-creativa',
@@ -373,8 +414,9 @@ def renombrar_archivos():
       author: 'Mr. Yugen',
       image: 'assets/images/blog/writing_tips.jpg',
       readTime: '4 min',
-      featured: false
-    }
+      featured: false,
+      isVisible: false
+    },
   ];
 
   constructor() { }
