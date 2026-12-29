@@ -6,7 +6,7 @@ import { Observable } from 'rxjs';
     providedIn: 'root'
 })
 export class ApiService {
-    private apiUrl = 'https://www.mryugen.com/api/api_handler.php';
+    private apiUrl = '/api/api_handler.php';
 
     constructor(private http: HttpClient) { }
 
