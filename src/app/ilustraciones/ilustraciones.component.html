@@ -12,15 +12,16 @@
     </app-hero>
 
     <main class="max-w-[1600px] mx-auto px-4 md:px-8 py-20">
-        <div class="columns-1 md:columns-2 lg:columns-3 xl:columns-4 gap-8 space-y-8">
+        <div class="columns-1 md:columns-2 lg:columns-3 xl:columns-4 gap-8">
 
-            <div *ngFor="let illu of illustrations; let i = index" class="break-inside-avoid mb-8">
+            <div *ngFor="let illu of illustrations; let i = index"
+                class="illu-item inline-block w-full align-top break-inside-avoid mb-8">
                 <div class="group relative cursor-pointer illu-card" (click)="openModal(i)">
 
                     <div
-                        class="overflow-hidden rounded-lg bg-gray-200 dark:bg-gray-800 aspect-auto shadow-sm transition-shadow duration-300 group-hover:shadow-2xl">
-                        <img [src]="illu.image" [alt]="illu.title" class="w-full h-auto object-cover fade-in-image"
-                            (load)="onImageLoad($event)" loading="lazy" />
+                        class="relative overflow-hidden rounded-lg bg-gray-200 dark:bg-gray-800 shadow-sm transition-shadow duration-300 group-hover:shadow-2xl">
+                        <img [src]="illu.image" [alt]="illu.title"
+                            class="block w-full h-auto object-cover fade-in-image" (load)="onImageLoad($event)" />
 
                         <div class="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-colors duration-300">
                         </div>

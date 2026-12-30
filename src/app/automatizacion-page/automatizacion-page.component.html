@@ -253,39 +253,76 @@
                 <h3 class="text-2xl font-bold mb-2">Empieza hoy</h3>
                 <p class="text-text/60 mb-8">Cuéntame qué te quita el sueño. Primera consulta gratuita.</p>
 
-                <form (ngSubmit)="onSubmit(contactForm)" #contactForm="ngForm" class="space-y-5 relative z-10">
+                <form (ngSubmit)="onSubmit(contactForm)" #contactForm="ngForm" novalidate
+                    class="space-y-5 relative z-10" [attr.aria-busy]="submitting ? true : null">
                     <div>
-                        <label class="block text-xs uppercase font-bold text-text/50 mb-1">Nombre</label>
-                        <input type="text" name="name" [(ngModel)]="name" required
-                            class="w-full bg-gray-50 dark:bg-black/20 border border-gray-200 dark:border-white/10 rounded-xl px-4 py-3 focus:outline-none focus:border-cta transition-colors">
+                        <label for="auto-name" class="block text-xs uppercase font-bold text-text/50 mb-1">Nombre</label>
+                        <input id="auto-name" type="text" name="name" [(ngModel)]="name" #nameCtrl="ngModel" required
+                            (input)="clearFeedback()" autocomplete="name"
+                            [attr.aria-invalid]="nameCtrl.invalid && (nameCtrl.touched || submitted) ? true : null"
+                            class="w-full bg-gray-50 dark:bg-black/20 border rounded-xl px-4 py-3 focus:outline-none focus:ring-1 transition-colors"
+                            [ngClass]="nameCtrl.invalid && (nameCtrl.touched || submitted)
+                                ? 'border-red-500 dark:border-red-400 focus:border-red-500 dark:focus:border-red-400 focus:ring-red-500 dark:focus:ring-red-400'
+                                : 'border-gray-200 dark:border-white/10 focus:border-cta focus:ring-cta'">
+                        <p *ngIf="nameCtrl.invalid && (nameCtrl.touched || submitted)"
+                            class="mt-2 text-sm text-red-600 dark:text-red-400">
+                            <span *ngIf="nameCtrl.errors?.['required']">Este campo es obligatorio.</span>
+                        </p>
                     </div>
                     <div>
-                        <label class="block text-xs uppercase font-bold text-text/50 mb-1">Email</label>
-                        <input type="email" name="email" [(ngModel)]="email" required email
-                            class="w-full bg-gray-50 dark:bg-black/20 border border-gray-200 dark:border-white/10 rounded-xl px-4 py-3 focus:outline-none focus:border-cta transition-colors">
+                        <label for="auto-email" class="block text-xs uppercase font-bold text-text/50 mb-1">Email</label>
+                        <input id="auto-email" type="email" name="email" [(ngModel)]="email" #emailCtrl="ngModel"
+                            required email [pattern]="emailPattern" (input)="clearFeedback()" autocomplete="email"
+                            [attr.aria-invalid]="emailCtrl.invalid && (emailCtrl.touched || submitted) ? true : null"
+                            class="w-full bg-gray-50 dark:bg-black/20 border rounded-xl px-4 py-3 focus:outline-none focus:ring-1 transition-colors"
+                            [ngClass]="emailCtrl.invalid && (emailCtrl.touched || submitted)
+                                ? 'border-red-500 dark:border-red-400 focus:border-red-500 dark:focus:border-red-400 focus:ring-red-500 dark:focus:ring-red-400'
+                                : 'border-gray-200 dark:border-white/10 focus:border-cta focus:ring-cta'">
+                        <p *ngIf="emailCtrl.invalid && (emailCtrl.touched || submitted)"
+                            class="mt-2 text-sm text-red-600 dark:text-red-400">
+                            <span *ngIf="emailCtrl.errors?.['required']">El email es obligatorio.</span>
+                            <span
+                                *ngIf="!emailCtrl.errors?.['required'] && (emailCtrl.errors?.['email'] || emailCtrl.errors?.['pattern'])">Introduce
+                                un email válido (nombre&#64;dominio.com).</span>
+                        </p>
                     </div>
                     <div>
-                        <label class="block text-xs uppercase font-bold text-text/50 mb-1">Tu Reto (¿Empresa o
+                        <label for="auto-message" class="block text-xs uppercase font-bold text-text/50 mb-1">Tu Reto
+                            (¿Empresa o
                             Particular?)</label>
-                        <textarea name="message" [(ngModel)]="message" rows="4" required
+                        <textarea id="auto-message" name="message" [(ngModel)]="message" #messageCtrl="ngModel" rows="4"
+                            required (input)="clearFeedback()"
                             placeholder="Ej: Quiero automatizar mis facturas o quiero organizar mis estudios..."
-                            class="w-full bg-gray-50 dark:bg-black/20 border border-gray-200 dark:border-white/10 rounded-xl px-4 py-3 focus:outline-none focus:border-cta transition-colors"></textarea>
+                            [attr.aria-invalid]="messageCtrl.invalid && (messageCtrl.touched || submitted) ? true : null"
+                            class="w-full bg-gray-50 dark:bg-black/20 border rounded-xl px-4 py-3 focus:outline-none focus:ring-1 transition-colors"
+                            [ngClass]="messageCtrl.invalid && (messageCtrl.touched || submitted)
+                                ? 'border-red-500 dark:border-red-400 focus:border-red-500 dark:focus:border-red-400 focus:ring-red-500 dark:focus:ring-red-400'
+                                : 'border-gray-200 dark:border-white/10 focus:border-cta focus:ring-cta'"></textarea>
+                        <p *ngIf="messageCtrl.invalid && (messageCtrl.touched || submitted)"
+                            class="mt-2 text-sm text-red-600 dark:text-red-400">
+                            <span *ngIf="messageCtrl.errors?.['required']">Este campo es obligatorio.</span>
+                        </p>
                     </div>
 
                     <div class="flex items-start gap-3 pt-2">
-                        <input type="checkbox" name="newsletter" [(ngModel)]="newsletter"
-                            class="mt-1 accent-cta w-4 h-4">
-                        <p class="text-xs text-text/60 leading-tight">Sí, envíame trucos de automatización (0 spam,
-                            prometido).</p>
+                        <input id="auto-newsletter" type="checkbox" name="newsletter" [(ngModel)]="newsletter"
+                            (change)="clearFeedback()" class="mt-1 accent-cta w-4 h-4">
+                        <label for="auto-newsletter" class="text-xs text-text/60 leading-tight cursor-pointer">Sí,
+                            envíame trucos de automatización (0 spam,
+                            prometido).</label>
                     </div>
 
-                    <button type="submit" [disabled]="submitting || contactForm.invalid"
+                    <button type="submit" [disabled]="submitting"
                         class="w-full py-4 bg-cta text-white font-bold rounded-xl shadow-lg hover:shadow-orange-500/30 hover:-translate-y-1 transition-all disabled:opacity-50 disabled:cursor-not-allowed text-lg">
                         {{ submitting ? 'Enviando...' : 'Solicitar Auditoría' }}
                     </button>
 
-                    <p *ngIf="submitSuccess" class="text-green-500 text-center font-bold text-sm mt-2 animate-bounce">{{
+                    <p *ngIf="submitSuccess"
+                        class="text-green-600 dark:text-green-400 text-center font-bold text-sm mt-2 animate-bounce"
+                        role="alert" aria-live="polite">{{
                         submitSuccessMessage }}</p>
+                    <p *ngIf="submitErrorMessage" class="text-red-600 dark:text-red-400 text-center text-sm mt-2"
+                        role="alert" aria-live="assertive">{{ submitErrorMessage }}</p>
                 </form>
             </div>
 

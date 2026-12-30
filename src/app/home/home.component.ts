@@ -68,14 +68,6 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
       link: '/portfolio/web',
       images: ['assets/images/portfolio_web.jpg', 'assets/images/portfolio_web2.jpg', 'assets/images/portfolio_web3.jpg'],
       currentIndex: 0
-    },
-    {
-      id: 'couple',
-      title: 'Couple Clash',
-      description: 'Creación integral de un juego de mesa.',
-      link: '/under-construction',
-      images: ['assets/images/CoupleClashPorfolio.png', 'assets/images/CoupleClashPorfolio2.png', 'assets/images/CoupleClashPorfolio3.jpg'],
-      currentIndex: 0
     }
   ];
 
@@ -87,8 +79,10 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
   contactEmail = '';
   contactMessage = '';
   submitting = false;
+  submitted = false;
   success = '';
   error = '';
+  readonly emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
   // Mobile Logic
   isMobile = false;
@@ -258,22 +252,38 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   onSubmit(form: NgForm) {
-    if (form.invalid || this.submitting) return;
-    this.submitting = true;
+    if (this.submitting) return;
+    this.submitted = true;
     this.success = '';
     this.error = '';
 
+    if (!this.contactName?.trim()) {
+      form.controls['name']?.setErrors({ required: true });
+    }
+    if (!this.contactMessage?.trim()) {
+      form.controls['message']?.setErrors({ required: true });
+    }
+
+    if (form.invalid) {
+      form.control.markAllAsTouched();
+      this.error = 'Revisa los campos marcados en rojo antes de enviar.';
+      return;
+    }
+
+    this.submitting = true;
+
     const data = {
-      name: this.contactName,
-      email: this.contactEmail,
-      message: this.contactMessage
+      name: this.contactName.trim(),
+      email: this.contactEmail.trim(),
+      message: this.contactMessage.trim()
     };
 
     this.apiService.sendContactForm(data).subscribe({
       next: (res) => {
         if (res.status === 'success') {
           this.success = '¡Gracias! Te responderé muy pronto.';
-          form.resetForm();
+          form.resetForm({ name: '', email: '', message: '' });
+          this.submitted = false;
         } else {
           this.error = res.message || 'Error inesperado.';
         }
@@ -285,5 +295,12 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
         this.submitting = false;
       }
     });
+  }
+
+  clearFeedback() {
+    if (!this.submitting) {
+      this.success = '';
+      this.error = '';
+    }
   }
 }

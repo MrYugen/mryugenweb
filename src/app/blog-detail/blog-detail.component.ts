@@ -1,4 +1,4 @@
-﻿import { Component, OnInit, AfterViewInit, HostListener } from '@angular/core';
+import { Component, OnInit, AfterViewInit, HostListener } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, RouterModule } from '@angular/router';
 import { NavbarComponent } from '../navbar/navbar.component';
@@ -7,7 +7,7 @@ import { FooterComponent } from '../footer/footer.component';
 import { ScrollToTopComponent } from '../scroll-to-top/scroll-to-top.component';
 import { BlogService, BlogPost } from '../services/blog.service';
 import { ThemeService } from '../services/theme.service';
-import { FormsModule } from '@angular/forms';
+import { FormsModule, NgForm } from '@angular/forms';
 import { gsap } from 'gsap';
 import { prefersReducedMotion } from '../utils/motion.utils';
 import { HttpClientModule } from '@angular/common/http';
@@ -31,8 +31,10 @@ export class BlogDetailComponent implements OnInit {
   // Newsletter
   email = '';
   submitting = false;
+  submitted = false;
   errorMessage = '';
   successMessage = '';
+  readonly emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
   constructor(
     private route: ActivatedRoute,
@@ -56,6 +58,9 @@ export class BlogDetailComponent implements OnInit {
         if (this.post) {
           this.relatedPosts = this.blogService.getRelatedPosts(this.post.slug, this.post.category);
         }
+        this.submitted = false;
+        this.errorMessage = '';
+        this.successMessage = '';
         window.scrollTo(0, 0); // Scroll arriba al cambiar
       }
     });
@@ -71,10 +76,21 @@ export class BlogDetailComponent implements OnInit {
     this.readingProgress = (window.scrollY / totalHeight) * 100;
   }
 
-  onSubscribe() {
-    this.successMessage = ''; this.errorMessage = '';
-    const email = this.email?.trim();
-    if (!/\S+@\S+\.\S+/.test(email)) { this.errorMessage = 'Por favor, introduce un email válido.'; return; }
+  onSubscribe(form: NgForm) {
+    if (this.submitting) return;
+    this.submitted = true;
+    this.successMessage = '';
+    this.errorMessage = '';
+
+    const email = this.email?.trim() || '';
+    if (!email) {
+      form.controls['email']?.setErrors({ required: true });
+    }
+
+    if (form.invalid) {
+      form.control.markAllAsTouched();
+      return;
+    }
 
     this.submitting = true;
 
@@ -82,7 +98,8 @@ export class BlogDetailComponent implements OnInit {
       next: (res) => {
         if (res.status === 'success') {
           this.successMessage = "¡Gracias! Te has unido al club.";
-          this.email = '';
+          form.resetForm({ email: '' });
+          this.submitted = false;
         } else {
           this.errorMessage = res.message || 'Error inesperado.';
         }
@@ -94,6 +111,13 @@ export class BlogDetailComponent implements OnInit {
         this.submitting = false;
       }
     });
+  }
+
+  clearFeedback() {
+    if (!this.submitting) {
+      this.successMessage = '';
+      this.errorMessage = '';
+    }
   }
 
   ngAfterViewInit() {

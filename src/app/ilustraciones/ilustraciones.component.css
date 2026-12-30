@@ -1,20 +1,25 @@
-#hero .hero-content p{ @apply text-white; }
+#hero .hero-content p {
+  @apply text-white;
+}
 
 /* --- GRID GALERÍA --- */
 img.fade-in-image {
   opacity: 0;
   transition: opacity 0.8s ease-out, transform 0.7s ease;
-  will-change: opacity, transform;
 }
 
 img.fade-in-image.loaded {
   opacity: 1;
 }
 
+.illu-item {
+  -webkit-column-break-inside: avoid;
+  page-break-inside: avoid;
+  break-inside: avoid;
+}
+
 .illu-card {
   break-inside: avoid;
-  backface-visibility: hidden;
-  transform: translateZ(0); /* Aceleración hardware */
 }
 
 /* Hover sutil en el grid: Solo un pequeño lift y brillo */
@@ -26,7 +31,8 @@ img.fade-in-image.loaded {
 /* --- LIGHTBOX INMERSIVO --- */
 /* Forzamos estilos oscuros dentro del lightbox independientemente del tema */
 .lightbox-container {
-  background-color: rgba(5, 5, 5, 0.96); /* Casi negro puro */
+  background-color: rgba(5, 5, 5, 0.96);
+  /* Casi negro puro */
   backdrop-filter: blur(15px);
 }
 
@@ -37,7 +43,7 @@ img.fade-in-image.loaded {
   margin: 0 auto;
   user-select: none;
   transition: transform 0.1s linear;
-  box-shadow: 0 20px 50px -10px rgba(0,0,0,0.5);
+  box-shadow: 0 20px 50px -10px rgba(0, 0, 0, 0.5);
 }
 
 .modal-img.zoomed {
@@ -66,7 +72,8 @@ img.fade-in-image.loaded {
   left: 0;
   top: 0;
   height: 100%;
-  background: var(--cta-color, #f97316); /* Naranja por defecto */
+  background: var(--cta-color, #f97316);
+  /* Naranja por defecto */
   transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
@@ -121,8 +128,9 @@ img.fade-in-image.loaded {
 .nav-arrow {
   @apply text-white/30 hover:text-white transition-colors duration-300 p-4;
 }
+
 .nav-arrow svg {
   width: 40px;
   height: 40px;
-  filter: drop-shadow(0 2px 4px rgba(0,0,0,0.5));
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.5));
 }

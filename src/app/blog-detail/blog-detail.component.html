@@ -1,4 +1,4 @@
-﻿<div [class.dark]="isDarkMode" class="min-h-screen bg-bg text-text transition-colors duration-300" *ngIf="post">
+<div [class.dark]="isDarkMode" class="min-h-screen bg-bg text-text transition-colors duration-300" *ngIf="post">
 
     <div class="fixed top-0 left-0 h-1 bg-cta z-[100]" [style.width.%]="readingProgress"></div>
 
@@ -60,16 +60,37 @@
                     <p class="text-gray-400 mb-8">Únete a la newsletter y recibe consejos sobre diseño, no-code y mis
                         aventuras creando juegos de mesa.</p>
 
-                    <form (ngSubmit)="onSubscribe()" #subscribeForm="ngForm" class="flex flex-col sm:flex-row gap-4">
-                        <input type="email" [(ngModel)]="email" name="email" required placeholder="tu@email.com"
-                            class="flex-1 px-6 py-4 rounded-full bg-white/10 border border-white/10 focus:border-cta focus:outline-none text-white placeholder:text-gray-500">
+                    <form (ngSubmit)="onSubscribe(subscribeForm)" #subscribeForm="ngForm" novalidate
+                        [attr.aria-busy]="submitting ? true : null"
+                        class="flex flex-col sm:flex-row sm:items-start gap-4">
+                        <div class="flex-1 text-left">
+                            <label for="blog-email" class="sr-only">Email</label>
+                            <input id="blog-email" type="email" [(ngModel)]="email" #emailCtrl="ngModel" name="email"
+                                required email [pattern]="emailPattern" (input)="clearFeedback()" autocomplete="email"
+                                placeholder="tu@email.com"
+                                [attr.aria-invalid]="emailCtrl.invalid && (emailCtrl.touched || submitted) ? true : null"
+                                class="w-full px-6 py-4 rounded-full bg-white/10 border focus:outline-none focus:ring-1 text-white placeholder:text-gray-500 transition-colors"
+                                [ngClass]="emailCtrl.invalid && (emailCtrl.touched || submitted)
+                                    ? 'border-red-500 focus:border-red-500 focus:ring-red-500'
+                                    : 'border-white/10 focus:border-cta focus:ring-cta'">
+                            <p *ngIf="emailCtrl.invalid && (emailCtrl.touched || submitted)"
+                                class="mt-2 pl-4 text-sm text-red-400">
+                                <span *ngIf="emailCtrl.errors?.['required']">El email es obligatorio.</span>
+                                <span
+                                    *ngIf="!emailCtrl.errors?.['required'] && (emailCtrl.errors?.['email'] || emailCtrl.errors?.['pattern'])">Introduce
+                                    un email válido (nombre&#64;dominio.com).</span>
+                            </p>
+                        </div>
                         <button type="submit" [disabled]="submitting"
-                            class="px-8 py-4 rounded-full bg-cta font-bold hover:bg-white hover:text-black transition-colors disabled:opacity-50">
+                            class="px-8 py-4 rounded-full bg-cta font-bold hover:bg-white hover:text-black transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
                             {{ submitting ? '...' : 'Suscribirme' }}
                         </button>
                     </form>
 
-                    <p *ngIf="successMessage" class="mt-4 text-green-400 font-medium">{{ successMessage }}</p>
+                    <p *ngIf="successMessage" class="mt-4 text-green-400 font-medium text-sm" role="alert"
+                        aria-live="polite">{{ successMessage }}</p>
+                    <p *ngIf="errorMessage" class="mt-4 text-red-400 font-medium text-sm" role="alert"
+                        aria-live="assertive">{{ errorMessage }}</p>
                 </div>
             </section>
 

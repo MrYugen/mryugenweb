@@ -32,8 +32,11 @@ export class AutomatizacionPageComponent implements OnInit, AfterViewInit, OnDes
   message: string = "";
   newsletter: boolean = false;
   submitting: boolean = false;
+  submitted: boolean = false;
   submitSuccess: boolean = false;
   submitSuccessMessage: string = "";
+  submitErrorMessage: string = "";
+  readonly emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
   // FAQ State
   openFaqIndex: number | null = null;
@@ -223,25 +226,44 @@ export class AutomatizacionPageComponent implements OnInit, AfterViewInit, OnDes
   }
 
   onSubmit(form: NgForm) {
-    if (form.invalid || this.submitting) return;
-    this.submitting = true;
+    if (this.submitting) return;
+    this.submitted = true;
+    this.submitSuccess = false;
     this.submitSuccessMessage = '';
+    this.submitErrorMessage = '';
+
+    if (!this.name?.trim()) {
+      form.controls['name']?.setErrors({ required: true });
+    }
+    if (!this.message?.trim()) {
+      form.controls['message']?.setErrors({ required: true });
+    }
+
+    if (form.invalid) {
+      form.control.markAllAsTouched();
+      this.submitErrorMessage = 'Revisa los campos marcados en rojo antes de enviar.';
+      return;
+    }
+
+    this.submitting = true;
 
     const contactData = {
-      name: this.name,
-      email: this.email,
-      message: this.message
+      name: this.name.trim(),
+      email: this.email.trim(),
+      message: this.message.trim()
     };
+
+    const shouldSubscribe = this.newsletter;
 
     // 1. Send Contact Form
     this.apiService.sendContactForm(contactData).subscribe({
       next: (res) => {
         if (res.status === 'success') {
           // 2. If newsletter opted in, subscribe
-          if (this.newsletter) {
+          if (shouldSubscribe) {
             this.apiService.subscribeToNewsletter({
-              email: this.email,
-              name: this.name,
+              email: contactData.email,
+              name: contactData.name,
               tag: 'automation'
             }).subscribe({
               next: () => console.log('Subscribed to newsletter (automation)'),
@@ -251,18 +273,26 @@ export class AutomatizacionPageComponent implements OnInit, AfterViewInit, OnDes
 
           this.submitSuccess = true;
           this.submitSuccessMessage = "¡Recibido! Mis bots te contactarán pronto.";
-          form.resetForm();
-          this.newsletter = false; // Reset checkbox
+          form.resetForm({ name: '', email: '', message: '', newsletter: false });
+          this.submitted = false;
         } else {
-          this.submitSuccessMessage = "Error: " + res.message;
+          this.submitErrorMessage = res.message || 'Error inesperado.';
         }
         this.submitting = false;
       },
       error: (err) => {
         console.error(err);
-        this.submitSuccessMessage = "Error al enviar. Inténtalo más tarde.";
+        this.submitErrorMessage = err.error?.message || 'Error al enviar. Inténtalo más tarde.';
         this.submitting = false;
       }
     });
+  }
+
+  clearFeedback() {
+    if (!this.submitting) {
+      this.submitSuccess = false;
+      this.submitSuccessMessage = '';
+      this.submitErrorMessage = '';
+    }
   }
 }
